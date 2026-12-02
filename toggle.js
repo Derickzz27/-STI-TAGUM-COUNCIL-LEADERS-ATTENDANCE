@@ -78,7 +78,7 @@ function listenToLockState() {
 // ==========================================
 // STUDENT VERIFICATION & ATTENDANCE MODULE
 // ==========================================
-function verifyLocation() {
+async function verifyLocation() {
   if (!navigator.geolocation) {
     alert("Geolocation is not supported by your browser.");
     return;
@@ -88,7 +88,7 @@ function verifyLocation() {
   const otpBtn = document.getElementById("btn-send-otp");
 
   if (locationStatus) {
-    locationStatus.innerHTML = `⏳ Acquiring GPS location...`;
+    locationStatus.innerHTML = `⏳ Acquiring accurate GPS location...`;
     locationStatus.style.color = "#007bff";
   }
 
@@ -99,56 +99,66 @@ function verifyLocation() {
 
   showLoader("Acquiring GPS Location...");
 
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      hideLoader();
-      userCoordinates.lat = position.coords.latitude;
-      userCoordinates.lng = position.coords.longitude;
-      
-      const distance = calculateDistanceMeters(
-        userCoordinates.lat, 
-        userCoordinates.lng, 
-        CAMPUS_LAT, 
-        CAMPUS_LNG
-      );
-      userCoordinates.distance = distance;
-
-      if (locationStatus) {
-        if (distance <= ALLOWED_RADIUS_METERS) {
-          locationStatus.innerHTML = `✅ Within campus bounds (${Math.round(distance)}m)`;
-          locationStatus.style.color = "#28a745";
-          
-          if (otpBtn) {
-            otpBtn.disabled = false;
-            otpBtn.style.opacity = "1";
-          }
-          generateOTPCode();
-        } else {
-          locationStatus.innerHTML = `❌ Out of bounds! You are ${Math.round(distance)}m away (Max: ${ALLOWED_RADIUS_METERS}m)`;
-          locationStatus.style.color = "#dc3545";
-          
-          if (otpBtn) {
-            otpBtn.disabled = false;
-            otpBtn.style.opacity = "1";
-          }
-          alert(`❌ Verification Failed: You are outside the allowed campus radius (${Math.round(distance)}m away).`);
+  try {
+    const position = await acquireAccuratePosition({
+      desiredAccuracy: 35,
+      maxAcceptableAccuracy: 250,
+      sampleWindowMs: 8000,
+      onProgress: (bestPos) => {
+        if (locationStatus && bestPos?.coords?.accuracy != null) {
+          locationStatus.innerHTML = `⏳ Refining GPS signal... (accuracy: ±${Math.round(bestPos.coords.accuracy)}m)`;
         }
       }
-    },
-    (error) => {
-      hideLoader();
-      if (locationStatus) {
-        locationStatus.innerHTML = `❌ Location access denied or failed.`;
+    });
+
+    hideLoader();
+    userCoordinates.lat = position.coords.latitude;
+    userCoordinates.lng = position.coords.longitude;
+    const gpsAccuracy = Math.round(position.coords.accuracy || 0);
+
+    const distance = calculateDistanceMeters(
+      userCoordinates.lat,
+      userCoordinates.lng,
+      CAMPUS_LAT,
+      CAMPUS_LNG
+    );
+    userCoordinates.distance = distance;
+
+    if (locationStatus) {
+      if (distance <= ALLOWED_RADIUS_METERS) {
+        locationStatus.innerHTML = `✅ Within campus bounds (${Math.round(distance)}m, GPS ±${gpsAccuracy}m)`;
+        locationStatus.style.color = "#28a745";
+
+        if (otpBtn) {
+          otpBtn.disabled = false;
+          otpBtn.style.opacity = "1";
+        }
+        generateOTPCode();
+      } else {
+        locationStatus.innerHTML = `❌ Out of bounds! You are ${Math.round(distance)}m away (Max: ${ALLOWED_RADIUS_METERS}m, GPS ±${gpsAccuracy}m)`;
         locationStatus.style.color = "#dc3545";
+
+        if (otpBtn) {
+          otpBtn.disabled = false;
+          otpBtn.style.opacity = "1";
+        }
+        alert(`❌ Verification Failed: You are outside the allowed campus radius (${Math.round(distance)}m away, GPS ±${gpsAccuracy}m).`);
       }
-      if (otpBtn) {
-        otpBtn.disabled = false;
-        otpBtn.style.opacity = "1";
-      }
-      alert("Error retrieving location: " + error.message);
-    },
-    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
-  );
+    }
+  } catch (error) {
+    hideLoader();
+    if (locationStatus) {
+      locationStatus.innerHTML = error.code === "LOW_ACCURACY"
+        ? `⚠️ ${error.message}`
+        : `❌ Location access denied or failed.`;
+      locationStatus.style.color = error.code === "LOW_ACCURACY" ? "#e67e22" : "#dc3545";
+    }
+    if (otpBtn) {
+      otpBtn.disabled = false;
+      otpBtn.style.opacity = "1";
+    }
+    alert(error.code === "LOW_ACCURACY" ? `⚠️ ${error.message}` : "Error retrieving location: " + error.message);
+  }
 }
 
 function generateOTPCode() {

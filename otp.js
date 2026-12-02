@@ -100,7 +100,7 @@ function checkAndLockAttendanceStage(studentId) {
 // ==========================================
 // STUDENT VERIFICATION & ATTENDANCE MODULE
 // ==========================================
-function verifyLocation() {
+async function verifyLocation() {
   if (isOtpCooldown) return;
 
   const activeEventEl = document.getElementById("student-active-event-display");
@@ -140,47 +140,59 @@ function verifyLocation() {
 
   if (statusEl) {
     statusEl.style.color = "#007bff";
-    statusEl.textContent = "Checking your GPS location...";
+    statusEl.textContent = "⏳ Acquiring accurate GPS location...";
   }
 
   showLoader("Acquiring GPS Location...");
 
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      hideLoader();
-      const userLat = position.coords.latitude;
-      const userLng = position.coords.longitude;
-      const distance = calculateDistanceMeters(userLat, userLng, CAMPUS_LAT, CAMPUS_LNG);
-      userCoordinates = { lat: userLat, lng: userLng, distance: Math.round(distance) };
-
-      if (distance <= ALLOWED_RADIUS_METERS) {
-        if (statusEl) {
-          statusEl.style.color = "green";
-          statusEl.textContent = `📍 Location Verified (${Math.round(distance)}m from campus)`;
+  try {
+    const position = await acquireAccuratePosition({
+      desiredAccuracy: 35,
+      maxAcceptableAccuracy: 250,
+      sampleWindowMs: 8000,
+      onProgress: (bestPos) => {
+        if (statusEl && bestPos?.coords?.accuracy != null) {
+          statusEl.textContent = `⏳ Refining GPS signal... (accuracy: ±${Math.round(bestPos.coords.accuracy)}m)`;
         }
-        generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-        const otpText = document.getElementById("generated-otp-text");
-        if (otpText) otpText.textContent = generatedOTP;
-        
-        startOtpCooldownTimer();
-      } else {
-        if (statusEl) {
-          statusEl.style.color = "red";
-          statusEl.textContent = `❌ Access Denied: You are ${Math.round(distance)}m away from campus.`;
-        }
-        alert(`Location Verification Failed: You are ${Math.round(distance)} meters away.`);
       }
-    },
-    (error) => {
-      hideLoader();
+    });
+
+    hideLoader();
+    const userLat = position.coords.latitude;
+    const userLng = position.coords.longitude;
+    const gpsAccuracy = Math.round(position.coords.accuracy || 0);
+    const distance = calculateDistanceMeters(userLat, userLng, CAMPUS_LAT, CAMPUS_LNG);
+    userCoordinates = { lat: userLat, lng: userLng, distance: Math.round(distance) };
+
+    if (distance <= ALLOWED_RADIUS_METERS) {
+      if (statusEl) {
+        statusEl.style.color = "green";
+        statusEl.textContent = `📍 Location Verified (${Math.round(distance)}m from campus, GPS ±${gpsAccuracy}m)`;
+      }
+      generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+      const otpText = document.getElementById("generated-otp-text");
+      if (otpText) otpText.textContent = generatedOTP;
+
+      startOtpCooldownTimer();
+    } else {
       if (statusEl) {
         statusEl.style.color = "red";
-        statusEl.textContent = "❌ Location error or permission denied.";
+        statusEl.textContent = `❌ Access Denied: You are ${Math.round(distance)}m away from campus (GPS ±${gpsAccuracy}m).`;
       }
-      alert("Please allow location access on your browser: " + error.message);
-    },
-    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
-  );
+      alert(`Location Verification Failed: You are ${Math.round(distance)} meters away (GPS ±${gpsAccuracy}m).`);
+    }
+  } catch (error) {
+    hideLoader();
+    if (statusEl) {
+      statusEl.style.color = error.code === "LOW_ACCURACY" ? "#e67e22" : "red";
+      statusEl.textContent = error.code === "LOW_ACCURACY"
+        ? `⚠️ ${error.message}`
+        : "❌ Location error or permission denied.";
+    }
+    alert(error.code === "LOW_ACCURACY"
+      ? `⚠️ ${error.message}`
+      : "Please allow location access on your browser: " + error.message);
+  }
 }
 
 function startOtpCooldownTimer() {
