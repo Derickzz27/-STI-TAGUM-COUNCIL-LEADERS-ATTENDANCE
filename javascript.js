@@ -2,7 +2,7 @@
 // FIREBASE CONFIG & INITIALIZATION
 // ==========================================
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
+  apiKey: "AIzaSyAuIxgS4RzXfTKJMiPYvBMqWUYlkzHMJuM",
   authDomain: "stcl-attendance.firebaseapp.com",
   databaseURL: "https://stcl-attendance-default-rtdb.firebaseio.com",
   projectId: "stcl-attendance",
@@ -39,6 +39,97 @@ function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
   return R * c; 
+}
+
+// ==========================================
+// HIGH-ACCURACY GPS SAMPLER (watchPosition)
+// ==========================================
+/**
+ * Samples GPS positions via watchPosition and returns the most accurate fix
+ * (lowest coords.accuracy). Avoids accepting coarse cell-tower/Wi-Fi fixes
+ * that single-shot getCurrentPosition often returns first on mobile phones.
+ */
+function acquireAccuratePosition({
+  desiredAccuracy = 35,
+  maxAcceptableAccuracy = 250,
+  sampleWindowMs = 8000,
+  onProgress
+} = {}) {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("Geolocation is not supported by your browser."));
+      return;
+    }
+
+    let bestPosition = null;
+    let settled = false;
+    let watchId = null;
+
+    const cleanup = () => {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      clearTimeout(timerId);
+    };
+
+    const finishWithBest = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+
+      if (!bestPosition) {
+        reject(new Error("Unable to acquire GPS signal. Please enable Location / GPS and try again."));
+        return;
+      }
+
+      const acc = Math.round(bestPosition.coords.accuracy || 0);
+      if (acc > maxAcceptableAccuracy) {
+        const err = new Error(
+          `GPS signal is too weak/inaccurate (±${acc}m). Please turn on High Accuracy / Precise Location and move near an open area or window.`
+        );
+        err.code = "LOW_ACCURACY";
+        err.accuracy = acc;
+        reject(err);
+        return;
+      }
+
+      resolve(bestPosition);
+    };
+
+    const timerId = setTimeout(finishWithBest, sampleWindowMs);
+
+    watchId = navigator.geolocation.watchPosition(
+      (position) => {
+        if (settled) return;
+
+        const acc = position.coords.accuracy ?? Infinity;
+        if (!bestPosition || acc < (bestPosition.coords.accuracy ?? Infinity)) {
+          bestPosition = position;
+        }
+
+        if (typeof onProgress === "function") {
+          onProgress(bestPosition);
+        }
+
+        // Resolve early once we have a high-precision GPS lock
+        if (acc <= desiredAccuracy) {
+          finishWithBest();
+        }
+      },
+      (error) => {
+        if (settled) return;
+        // If we already captured a usable reading, wait for window or finish with it;
+        // if permission was denied, fail immediately.
+        if (error.code === error.PERMISSION_DENIED || !bestPosition) {
+          settled = true;
+          cleanup();
+          reject(error);
+        }
+      },
+      { enableHighAccuracy: true, timeout: sampleWindowMs, maximumAge: 0 }
+    );
+  });
 }
 
 // ==========================================
