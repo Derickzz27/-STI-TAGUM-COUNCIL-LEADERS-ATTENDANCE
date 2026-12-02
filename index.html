@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>STI Tagum Council Leaders Attendance</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="style2.css"/>
+  <link rel="stylesheet" href="style3.css"/>
+  <link rel="stylesheet" href="style4.css"/>
+  <link rel="stylesheet" href="clearance.css">
+  <link rel="stylesheet" href="design.css">
+  <link rel="stylesheet" href="passport.css">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js"></script>
+
+  <!-- Custom Scripts -->
+  <script src="otp.js"></script>
+  <script src="Javascript.js"></script>
+  <script src="studentId.js"></script>
+  <script src="clear logs and excel.js"></script>
+  <script src="receipt.js"></script>
+  <script src="toggle.js"></script>
+  <script src="Javascript2.js"></script>
+  <script src="cut-off.js"></script>
+  <script src="sessionControl.js"></script>
+  <script src="clearance.js"></script>
+  <script src="passportforStudent.js"></script>
+  <script src="sw.js"></script>
+  <script src="firebase-messaging-sw.js"></script>
+</head>
+
+<body>
+
+<!-- UNIFIED RESPONSIVE HEADER -->
+<div id="app-main-banner" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 25px 35px; background: var(--card-bg, #ffffff); border-radius: 16px; border: 1px solid var(--border-color, #e5e7eb); border-top: 6px solid var(--primary-color, #1e3a8a); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); width: 100%; box-sizing: border-box; margin-bottom: 24px; gap: 20px; flex-wrap: wrap;">
+  
+  <!-- LEFT SIDE: Logo & Text -->
+  <div style="display: flex; flex-direction: row; align-items: center; gap: 20px; min-width: 0;">
+    <div style="display: flex; align-items: center; flex-shrink: 0;">
+      <img src="logo.png" alt="STI Tagum Logo" style="height: 115px; width: 115px; object-fit: contain;">
+    </div>
+    <div style="display: flex; flex-direction: column; text-align: left; min-width: 0;">
+      <h1 style="font-size: 30px; font-weight: 800; color: var(--text-main, #111827); margin: 0 0 6px 0; letter-spacing: -0.3px;">STI TAGUM COUNCIL LEADERS ATTENDANCE</h1>
+      <p style="font-size: 12px; color: var(--text-muted, #6b7280); margin: 0;">Secure Event Verification & Monitoring System</p>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE / UNDERNEATH: Navigation Buttons -->
+  <div id="portal-nav-bar" class="nav-buttons-wrapper" style="display: flex; flex-direction: row; align-items: center; gap: 10px; flex-shrink: 0;">
+    
+    <!-- Student Portal Button -->
+    <button id="btn-student-view" class="tab-btn" onclick="switchTab('student-view')" style="padding: 10px 16px; border-radius: 8px; border: 2px solid var(--border-color, #d1d5db); background: transparent; color: var(--text-main, #111827); font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; white-space: nowrap;">
+      <i class="fa-solid fa-user-pen" style="margin-right: 6px;"></i>Student Portal
+    </button>
+
+    <!-- Digital PassBook Button -->
+    <button id="btn-passport-view" class="tab-btn" onclick="switchTab('student-passport-tab')" style="padding: 10px 16px; border-radius: 8px; border: 2px solid var(--border-color, #d1d5db); background: transparent; color: var(--text-main, #111827); font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; white-space: nowrap;">
+      <i class="fa-solid fa-passport" style="margin-right: 6px;"></i>Digital PassBook
+    </button>
+
+    <!-- Admin Icon Button -->
+    <button id="btn-admin-view" class="tab-btn" onclick="switchTab('admin-view')" title="Control Center" style="padding: 10px 14px; border-radius: 8px; border: 2px solid var(--border-color, #d1d5db); background: rgba(0,0,0,0.03); color: var(--text-main, #111827); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 44px;">
+      👤
+    </button>
+  </div>
+
+</div>
+
+<!-- ================= STUDENT VIEW CONSOLE ================= -->
+<div id="student-view" class="tab-content active" style="padding: 20px; background: var(--bg-color, #f8fafc); min-height: calc(100vh - 130px); box-sizing: border-box;">
+
+  <!-- BENTO TOP GRID: Live Feed & Event Schedule Calendar -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 24px;">
+    
+    <!-- Bento Card: Live Feed & Announcements -->
+    <div class="card" style="border-left: 4px solid #3b82f6; position: relative;">
+      
+      <div id="live-feed-badge" style="position: absolute; top: 20px; right: 20px; display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #60a5fa; background: rgba(96, 165, 250, 0.1); padding: 2px 8px; border-radius: 12px; border: 1px solid rgba(96, 165, 250, 0.3);">
+        <span style="width: 7px; height: 7px; background-color: #3b82f6; border-radius: 50%; display: inline-block; animation: pulseBadge 1.5s infinite;"></span>
+        LIVE FEED
+      </div>
+
+      <div id="online-users-counter" style="font-size: 11px; color: #10b981; display: flex; align-items: center; gap: 5px; margin-bottom: 8px;">
+        <span style="width: 6px; height: 6px; background-color: #10b981; border-radius: 50%; display: inline-block; animation: pulseBadge 1.5s infinite;"></span>
+        <span id="online-count">0</span> students online
+      </div>
+
+      <audio id="notification-sound" preload="auto">
+        <source src="https://cdn.freesound.org/previews/536/536108_11861866-lq.mp3" type="audio/mpeg">
+      </audio>
+
+      <h3 style="font-size: 14px; margin-bottom: 6px; color: #60a5fa; display: flex; align-items: center; gap: 6px;">
+        <i class="fa-solid fa-bullhorn"></i> Council Announcements & Live Feed
+      </h3>
+      <div id="student-broadcast-container" style="max-height: 100px; overflow-y: auto; font-size: 13px; color: var(--text-main); display: flex; flex-direction: column; gap: 4px;">
+        <div style="color: #9ca3af; font-style: italic; font-size: 12px;">No active council announcements right now.</div>
+      </div>
+
+      <div id="typing-indicator" style="font-size: 11px; color: #9ca3af; font-style: italic; min-height: 16px; margin-top: 6px;"></div>
+
+    </div>
+
+    <!-- Bento Card: Event Schedule Calendar -->
+    <div class="card calendar-card calendar-grid-animate" id="studentCalendarCard" style="transition: transform 0.3s ease, box-shadow 0.3s ease;">
+      <h2 style="display: flex; align-items: center; justify-content: flex-start; text-align: left; width: 100%; color: var(--text-main); font-size: 15px; text-transform: uppercase;">
+        <i class="fa-solid fa-calendar-days" style="margin-right: 8px; color: var(--text-main); animation: floatElement 3s ease-in-out infinite;"></i>Event Schedule Calendar
+      </h2>
+      <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px; text-align: left;">View upcoming approved council events and schedules.</p>
+      <div id="eventCalendarContainer" style="display: grid; grid-template-columns: 1fr; gap: 10px; max-height: 280px; overflow-y: auto;">
+        <p style="color: var(--text-muted); font-size: 13px; text-align: left; opacity: 0.8; animation: textPulse 2s infinite ease-in-out;">Loading schedule...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOSED SESSION NOTICE BANNER -->
+  <div id="student-attendance-banner" class="banner card" style="display: none; text-align: center; border-left: 5px solid #dc3545; background-color: #fff8f8; margin-bottom: 24px;">
+    <i class="fa-solid fa-lock" style="color: #dc2626; margin-right: 6px;"></i><strong style="color: #dc2626;">Attendance Locked</strong>
+    <p style="color: #555; margin: 0;">Submissions are temporarily closed by the administrator. Please try again later.</p>
+  </div>
+
+  <!-- STUDENT ATTENDANCE FORM BENTO SECTION -->
+  <div id="attendance-form-container" class="card" style="margin-bottom: 24px;">
+    <h2 style="font-size: 16px; text-transform: uppercase; margin-bottom: 15px;">Log Attendance</h2>
+
+    <div class="form-group active-event-box" style="padding: 14px; border-radius: 8px; border-left: 4px solid var(--primary-color); margin-bottom: 20px;">
+      <label style="font-weight: bold; color: var(--primary-color); margin-bottom: 4px; display: block;">Current Event:</label>
+      <div id="student-active-event-display" class="event-title">Loading active event...</div>
+      <div id="student-attendance-countdown-timer" class="event-status">🔴 Status: Session Not Started / Locked</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="studentIdInput">Student ID Number</label>
+        <input 
+          type="text" 
+          id="studentIdInput" 
+          placeholder="e.g. 373232" 
+          maxlength="6" 
+          inputmode="numeric"
+          oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+        >
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="studentName">Full Name</label>
+        <input type="text" id="studentName" placeholder="e.g. Juan Dela Cruz">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="studentCourse">Program / Strand</label>
+        <select id="studentCourse">
+          <option value="" disabled selected>Select your Program / Strand</option>
+          <option disabled class="dropdown-group-separator">Tertiary</option>
+          <option value="BSIS">BSIS</option>
+          <option value="BSTM">BSTM</option>
+          <option value="BTLED">BTLED</option>
+          <option value="BSMA">BSMA</option>
+          <option disabled class="dropdown-group-separator">Senior High School</option>
+          <option value="STEM">STEM</option>
+          <option value="ABM">ABM</option>
+          <option value="HUMSS">HUMSS</option>
+          <option value="TVL-ICT">TVL-ICT MAWD</option>
+          <option value="TVL-HE">TVL-CULARTS</option>
+          <option value="TVL-TOPER">TVL-TOURISM OPERATION</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="attendanceType">Action Type</label>
+        <select id="attendanceType">
+          <option value="Morning Time In">🌅 Morning Time In</option>
+          <option value="Morning Time Out">☀️ Morning Time Out</option>
+          <option value="Afternoon Time In">🌤️ Afternoon Time In</option>
+          <option value="Afternoon Time Out">🌙 Afternoon Time Out</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 15px; align-items: center; margin-top: 20px; flex-wrap: wrap;">
+      <div class="form-group" style="margin-top: 0; margin-bottom: 0; flex: 1;">
+        <button type="button" id="btn-send-otp" onclick="verifyLocation()" style="width: 100%;"><i class="fa-solid fa-location-crosshairs" style="margin-right: 8px;"></i>Verify Location & Get OTP</button>
+      </div>
+    </div>
+
+    <div id="location-status" style="margin-top: 10px;"></div>
+
+    <div id="student-otp-step" class="form-group" style="display: block; margin-top: 15px; background: var(--bg-color, #f8fafc); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+      <div id="otp-display-box" class="otp-display-box">
+        Verification Code: <span id="generated-otp-text" class="otp-code"></span>
+      </div>
+      <label for="studentOtpCode">Input Verification Code</label>
+      <input type="text" id="studentOtpCode" placeholder="Enter code" maxlength="6" style="letter-spacing: 4px; text-align: center;">
+    </div>
+
+    <button id="btn-submit-attendance" onclick="submitAttendance()" style="display: block; margin-top: 15px; width: 100%;" class="btn-success"><i class="fa-solid fa-circle-check" style="margin-right: 8px;"></i>Confirm & Submit Attendance</button>
+  </div>
+
+  <!-- Bento Bottom Row: Slideshow & System Instructions Side-by-Side -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+    
+    <!-- Event Highlights Slideshow Card -->
+    <div class="card" style="background: var(--card-bg, #111827); border: 1px solid var(--border-color, #1f2937); padding: 16px; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div style="color: var(--text-main); font-weight: bold; font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-images" style="color: var(--text-main); font-size: 16px;"></i> EVENT HIGHLIGHTS SLIDESHOW:
+        </div>
+        
+        <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px;">
+          <div class="css-slideshow">
+            <img src="buwan ng wika.jpg" alt="Slide 1">
+            <img src="outreach.jpg" alt="Slide 2">
+            <img src="tagisan.jpg" alt="Slide 3">
+            <img src="talentsearch.jpg" alt="Slide 4">
+            <img src="summit.jpg" alt="Slide 5">
+            <img src="grad.jpg" alt="Slide 6"> 
+            <img src="recog.jpg" alt="Slide 7"> 
+            <img src="recg.jpg" alt="Slide 8"> 
+            <img src="wika.jpg" alt="Slide 9"> 
+            <img src="pic.jpg" alt="Slide 10"> 
+          </div>
+
+          <!-- Synchronized Dots Overlay -->
+          <div class="slideshow-dots" style="position: absolute; bottom: 8px; left: 0; width: 100%; z-index: 10; pointer-events: none; justify-content: center; background: linear-gradient(to top, rgba(0,0,0,0.4), transparent); padding-bottom: 6px;">
+            <div class="dot dot-1"></div>
+            <div class="dot dot-2"></div>
+            <div class="dot dot-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ultra-3D Deep Layered Event Calendar Widget Card -->
+    <div class="card calendar-card" style="padding: 20px; border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; overflow: hidden; transform: perspective(1200px) rotateX(1deg);">
+      <div>
+        <!-- Header Container -->
+        <div class="calendar-card-header" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; width: 100%; box-sizing: border-box;">
+          
+          <!-- Title Row -->
+          <h2 style="font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; display: flex; align-items: center; gap: 8px;">
+            <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 8px; color: #ffffff; box-shadow: 0 6px 12px rgba(59,130,246,0.4), inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -2px 3px rgba(0,0,0,0.4); flex-shrink: 0;">
+              <i class="fa-solid fa-calendar-days" style="font-size: 12px;"></i>
+            </span>
+            Monthly Calendar
+          </h2>
+          
+          <!-- Navigation Controls Row -->
+          <div class="cal-nav-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 12px; border: 1px solid; gap: 6px; width: 100%; box-sizing: border-box;">
+            
+            <!-- Previous Month Button -->
+            <button type="button" class="cal-btn" onclick="changeMonth(-1)" style="width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; border-style: solid; border-width: 1px; box-shadow: 0 4px 8px rgba(0,0,0,0.1), inset 0 1px 1px rgba(255,255,255,0.2); flex-shrink: 0;" title="Previous Month">
+              <i class="fa-solid fa-chevron-left" style="font-size: 10px;"></i>
+            </button>
+
+            <!-- Compact Jump to Today Button -->
+            <button type="button" class="cal-btn" onclick="jumpToToday()" style="width: 56px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 9px; font-weight: 700; text-transform: uppercase; border-style: solid; border-width: 1px; box-shadow: 0 4px 8px rgba(0,0,0,0.1), inset 0 1px 1px rgba(255,255,255,0.2); flex-shrink: 0; display: flex; align-items: center; justify-content: center;" title="Jump to Current Month">
+              Today
+            </button>
+
+            <!-- Month Label -->
+            <span id="calendar-month-label" style="font-size: 10px; padding: 0 10px; height: 30px; line-height: 30px; border-radius: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; flex-grow: 1; text-align: center; border-style: solid; border-width: 1px; box-sizing: border-box; white-space: nowrap;">Loading...</span>
+
+            <!-- Next Month Button -->
+            <button type="button" class="cal-btn" onclick="changeMonth(1)" style="width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; border-style: solid; border-width: 1px; box-shadow: 0 4px 8px rgba(0,0,0,0.1), inset 0 1px 1px rgba(255,255,255,0.2); flex-shrink: 0;" title="Next Month">
+              <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Mini Calendar Recessed Grid Well -->
+        <div class="cal-grid-well" style="font-size: 12px; padding: 12px; border-radius: 12px; border: 1px solid; box-sizing: border-box;">
+          <!-- Day Headers -->
+          <div class="cal-weekdays" style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 700; margin-bottom: 8px;">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          <!-- Dynamically Injected Days Matrix -->
+          <div id="mini-calendar-days-grid" class="calendar-grid-animate" style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 4px; line-height: 28px;">
+            <!-- Days will be dynamically loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Legend / Info Embedded Recessed Slot -->
+      <div class="cal-legend" style="font-size: 11px; padding: 10px 12px; border-radius: 10px; border-left: 4px solid #3b82f6; border-style: solid; border-width: 1px; display: flex; align-items: center; gap: 8px; box-sizing: border-box;">
+        <span style="width: 8px; height: 8px; background: #3b82f6; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px #3b82f6; flex-shrink: 0;"></span>
+        <span>Highlighted dates indicate active scheduled events in your database.</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ================= STUDENT DIGITAL PASSPORT VIEW (Corrected Sibling Container) ================= -->
+<div id="student-passport-tab" class="tab-content" style="padding: 20px; background: var(--bg-color, #f8fafc); min-height: calc(100vh - 130px); box-sizing: border-box;">
+  <div class="card" style="padding: 20px; width: 100%; max-width: 850px; margin: 0 auto; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+    
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      
+      <div class="passport-profile-card" style="text-align: center; background: var(--bg-color, rgba(255,255,255,0.02)); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); box-sizing: border-box;">
+        
+        <div style="position: relative; width: 80px; height: 80px; margin: 0 auto 12px auto; border-radius: 50%; overflow: hidden; border: 2px solid var(--border-color);">
+          
+          <div class="passport-avatar" id="passport-initials" style="width: 100%; height: 100%; background: var(--primary-color, #0d2857); color: #ffffff; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; background-repeat: no-repeat; cursor: pointer;" onclick="document.getElementById('passport-file-input').click();" title="Click to change photo">--</div>
+          
+          <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.55); color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s ease; font-size: 11px; font-weight: 600; text-align: center; pointer-events: none;" onmouseover="this.previousElementSibling.style.opacity='0.9'" onmouseout="this.previousElementSibling.style.opacity='1'">
+            <i class="fa-solid fa-camera" style="font-size: 16px; margin-bottom: 2px;"></i>
+            <span>Change</span>
+          </div>
+
+          <div style="position: absolute; bottom: 4px; right: 4px; background: rgba(0, 0, 0, 0.7); color: rgba(255, 255, 255, 0.8); width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; pointer-events: none;">
+            <i class="fa-solid fa-pen"></i>
+          </div>
+
+        </div>
+
+        <input type="file" id="passport-file-input" accept="image/*" style="display: none;">
+        
+        <!-- Optional: Button to remove custom uploaded photo -->
+        <button id="passport-remove-photo" style="display: none; background: none; border: none; color: #ef4444; font-size: 11px; font-weight: 600; cursor: pointer; margin: 0 auto 8px auto; padding: 0;">Remove Custom Photo</button>
+
+        <h3 id="passport-student-name" style="margin: 0 0 2px 0; font-size: 16px; word-break: break-word;">Loading Student...</h3>
+        <p id="passport-student-id" style="color: var(--text-muted); font-size: 13px; margin: 0 0 10px 0;">ID: --------</p>
+        
+        <div id="passport-clearance-status" style="margin: 0 auto 15px auto; width: 100%; max-width: 220px; padding: 6px 10px; border-radius: 6px; font-weight: bold; font-size: 12px; background: rgba(234, 179, 8, 0.15); color: #eab308; border: 1px solid #eab308; box-sizing: border-box;">
+          <i class="fa-solid fa-hourglass-half"></i> Clearance: Pending
+        </div>
+        
+        <div style="text-align: left; font-size: 12px; font-weight: 600; margin-bottom: 5px;">
+          Semester Attendance Goal
+        </div>
+        <div class="passport-progress-bar" style="width: 100%; height: 8px; background: var(--bg-color, #f1f5f9); border-radius: 50px; overflow: hidden; margin-bottom: 8px; border: 1px solid var(--border-color);">
+          <div class="passport-progress-fill" id="passport-progress-bar" style="height: 100%; background: #10b981; border-radius: 50px; width: 0%;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);">
+          <span id="passport-attended-count">0 Attended</span>
+          <span id="passport-total-events-count">0 Total Events</span>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="margin: 0 0 10px 0; font-size: 15px; color: var(--text-main);">Earned Stamps & Badges</h4>
+        <div class="badge-grid" id="student-badges-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div> <!-- END OF PASSPORT TAB -->
+
+<!-- ================= ADMINISTRATIVE CONTROL CENTER ================= -->
+<div id="admin-view" class="tab-content" style="padding: 20px; background: var(--bg-color, #f8fafc); min-height: calc(100vh - 130px); box-sizing: border-box;">
+  
+  <!-- ADMIN AUTHENTICATION PANEL -->
+  <div id="admin-lockscreen" class="card admin-auth-container" style="max-width: 420px; margin: 40px auto; padding: 35px; border-radius: 16px; background: var(--card-bg, #ffffff); box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center;">
+    
+    <div class="auth-icon-wrapper" style="margin-bottom: 20px;">
+      <div class="auth-lock-icon" style="width: 70px; height: 70px; margin: 0 auto; background: rgba(0, 123, 255, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px;">
+        <i class="fa-solid fa-user-shield" style="color: var(--primary-color, #007bff);"></i>
+      </div>
+    </div>
+    
+    <h2 class="auth-title" style="font-size: 22px; font-weight: 700; margin-bottom: 8px; color: var(--text-main, #333);">Control Center Login</h2>
+    <p class="auth-subtitle" style="font-size: 14px; color: #6c757d; margin-bottom: 25px;">Enter your admin passkey to manage attendance and records.</p>
+
+    <div class="auth-form" style="display: flex; flex-direction: column; gap: 15px;">
+       <div class="password-field-group" style="position: relative; display: flex; align-items: center;">
+        <input 
+          type="password" 
+          id="adminPassKey" 
+          placeholder="Enter secure passkey..." 
+          maxlength="16" 
+          autocomplete="current-password"
+          onkeydown="handleAdminKeydown(event)"
+          style="width: 100%; padding: 12px 45px 12px 15px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; background-color: #ffffff !important; color: #111111 !important; outline: none;">
+        <button type="button" class="btn-toggle-pass" onclick="togglePassVisibility()" title="Toggle visibility" style="position: absolute; right: 12px; background: none; border: none; cursor: pointer; color: #6c757d !important; font-size: 16px; padding: 0; display: flex; align-items: center; justify-content: center;">
+          <span id="pass-eye-icon"><i class="fa-solid fa-eye"></i></span>
+        </button>
+       </div>
+
+       <div id="admin-auth-error" class="auth-error-msg" style="display: none; color: #dc3545; font-size: 13px; font-weight: 600; text-align: left;"></div>
+
+      <button type="button" id="btn-unlock-admin" class="btn-auth-submit" onclick="directAdminLogin()">
+        ➔ Authenticate & Launch
+      </button>
+    </div>
+    
+    <div class="auth-footer-note" style="margin-top: 25px; font-size: 12px; color: #adb5bd;">
+      <span><i class="fa-solid fa-lock" style="margin-right: 4px;"></i> STI Tagum Council Leaders Protected Portal</span>
+    </div>
+  </div>          
+
+  <!-- AUTHENTICATED DASHBOARD CONTENT -->
+  <div id="admin-dashboard-content" style="display: none;">
+
+    <!-- Admin Dashboard Header Bar -->
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; margin-bottom: 20px; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+      <div>
+        <h3 style="margin: 0; font-size: 16px; color: var(--text-main);"><i class="fa-solid fa-gauge-high" style="color: var(--primary-color); margin-right: 6px;"></i> Control Center Dashboard</h3>
+        <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted);">Manage real-time logs, live chat broadcasts, and active sessions.</p>
+      </div>
+      
+      <!-- Controls Container (Theme Toggle & Logout Button side by side) -->
+      <div style="display: flex; align-items: center; gap: 15px;">
+        
+        <!-- Theme Toggle Switch -->
+        <div class="theme-switch-wrapper" style="margin: 0;">
+          <span class="theme-icon"><i class="fa-solid fa-sun" style="color: #eab308;"></i></span>
+          <label class="theme-switch" data-tooltip="Toggle Light/Dark Theme">
+            <input type="checkbox" id="theme-toggle-checkbox">
+            <span class="slider"></span>
+          </label>
+          <span class="theme-icon"><i class="fa-solid fa-moon" style="color: #64748b;"></i></span>
+        </div>
+
+        <!-- Logout Admin Button -->
+        <button type="button" id="btn-admin-logout" onclick="handleAdminLogout()" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #dc3545; background: transparent; color: #dc3545; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Bento Grid for Admin Controls -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 20px;">
+           
+      <!-- Event Management Card -->
+      <div class="lock-control-card card" style="margin: 0; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding: 20px;">
+        <div class="lock-info" style="width: 100%;">
+          <h4 style="font-size: 15px; text-transform: uppercase; margin-bottom: 10px;"><i class="fa-solid fa-calendar-check" style="margin-right: 6px; color: var(--primary-color);"></i>Active Event Management</h4>
+          <p style="margin-bottom: 4px; font-size: 13px;"><b>Current event:</b> <span id="current-event-label" style="font-weight: bold; color: var(--primary-color);"><b>No Event Set</b></span></p>
+          
+          <!-- Fixed Duplicate ID issue here -->
+          <div id="admin-attendance-countdown-timer" style="font-size: 13px; font-weight: 600; color: #dc3545; margin-bottom: 12px;">
+            <b> 🔴 Status: Session Not Started / Locked</b>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center;">
+            <input 
+              type="text" 
+              id="adminEventSelect" 
+              class="form-control" 
+              placeholder="Event Title (e.g. IT Week Opening)" 
+              oninput="updateActiveEvent()" 
+              style="flex: 1; min-width: 200px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background-color: var(--card-bg) !important; color: var(--text-main) !important; outline: none;"
+            />
+
+            <button type="button" onclick="archiveActiveEvent()" class="btn-chat-archive" title="Archive Current Event" style="display: inline-flex; align-items: center; gap: 6px; background-color: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+              <i class="fa-solid fa-box-archive" style="color: #6b7280;"></i>
+              <span>Archive</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session Controls & Cut-Off -->
+      <div class="card" style="margin: 0; width: 100%; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
+        <div>
+          <h4 style="font-size: 15px; text-transform: uppercase; margin-bottom: 10px;"><i class="fa-solid fa-sliders" style="margin-right: 6px; color: var(--primary-color);"></i>Session Controls</h4>
+          
+          <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold; margin-bottom: 4px; display: block; font-size: 12px;">Set Exact Cut-Off Time:</label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="time" id="cutoffTimeInput" style="padding: 6px; width: 130px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 13px;">
+              <button type="button" id="btn-set-cutoff-time" class="btn-success" onclick="setDeadlineFromUI()" style="padding: 6px 12px; width: auto; font-size: 13px;">
+                <i class="fa-solid fa-clock" style="margin-right: 4px;"></i>Set
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-control-card mobile-stack-card" style="margin: 0; border: none; padding: 12px 16px; background: transparent; display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;">
+          <div class="lock-info" style="flex-shrink: 0;">
+            <p style="font-size: 13px; margin: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+              <span>Global Status:</span>
+              <span id="lock-status-label" style="font-weight: bold; color: #28a745; white-space: nowrap; font-size: 12px;"><i class="fa-solid fa-circle-check"></i>OPEN</span>
+            </p>
+          </div>
+
+          <button id="btn-toggle-lock" onclick="toggleAttendanceLock()" class="btn-danger" style="width: auto; padding: 6px 6px; border: none; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #ffffff !important; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
+            <i class="fa-solid fa-lock" style="color: #ffffff !important;"></i>
+            <span style="color: #ffffff !important;">Lock Attendance Submissions</span>
+          </button>
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- Council Broadcast & Chat Feed Bento Card -->
+    <div class="card" style="margin-bottom: 20px; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding: 20px;">
+      <label style="font-weight: bold; margin-bottom: 10px; display: block; color: var(--text-main); font-size: 15px; text-transform: uppercase;"><i class="fa-solid fa-comments" style="margin-right: 6px; color: #60a5fa;"></i>Council Broadcast & Chat Feed:</label>
+      
+      <div id="admin-chat-container" style="height: 180px; overflow-y: auto; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px;">
+        <div style="font-size: 12px; color: #9ca3af; text-align: center;">No messages yet. Start a broadcast below.</div>
+      </div>
+
+      <!-- Fixed Duplicate ID issue here -->
+      <div id="admin-typing-indicator" style="font-size: 11px; color: #9ca3af; font-style: italic; min-height: 18px; margin-top: 4px; text-align: center;"></div>
+      
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <input type="text" id="adminChatInput" placeholder="Type a message or broadcast..." style="flex: 1; min-width: 200px; padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: var(--text-main); outline: none;">
+        
+        <button type="button" class="btn-success" onclick="sendAdminChatMessage()" style="padding: 8px 12px; flex: 0 0 auto; width: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px;">
+          <i class="fa-solid fa-paper-plane"></i> Send
+        </button>
+
+        <button type="button" onclick="clearCouncilChat()" title="Clear All Messages" style="padding: 8px 12px; flex: 0 0 auto; width: auto; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px;">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Analytics Metrics Grid -->
+    <div class="admin-metrics" style="margin-bottom: 20px;">
+      <div class="metric-card" style="border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+        <div class="metric-icon"><i class="fa-solid fa-user-group"></i></div>
+        <div class="metric-data">
+          <h3>Total Entries</h3>
+          <p id="metricTotal">0</p>
+        </div>
+      </div>
+      <div class="metric-card" style="border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+        <div class="metric-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="metric-data">
+          <h3>Active Programs</h3>
+          <p id="metricCourses">0</p>
+        </div>
+      </div>
+      <div class="metric-card" style="border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+        <div class="metric-icon"><i class="fa-solid fa-bolt"></i></div>
+        <div class="metric-data">
+          <h3>System Status</h3>
+          <p id="metricPeak">Optimal</p>
+        </div>
+      </div>
+      <div class="metric-card" style="border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+        <div class="metric-icon"><i class="fa-solid fa-clock"></i></div>
+        <div class="metric-data">
+          <h3>System Time</h3>
+          <p id="adminLiveClock" style="font-size: 16px; font-weight: 700;">00:00:00 AM</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Options Grid: Publishing & Sessions -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 20px;">
+      
+      <div class="card" style="margin: 0; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <label style="font-weight: bold; margin-bottom: 8px; display: block; font-size: 14px;">📢 Set Active Attendance Session:</label>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <select id="adminActiveSession" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); flex: 1; font-size: 13px;">
+              <option value="Morning Time In">🌅 Morning Time In</option>
+              <option value="Morning Time Out">☀️ Morning Time Out</option>
+              <option value="Afternoon Time In">🌤️ Afternoon Time In</option>
+              <option value="Afternoon Time Out">🌙 Afternoon Time Out</option>
+            </select>
+            
+            <button type="button" class="btn-success" onclick="publishActiveSession()" style="padding: 8px 14px; width: auto; font-size: 13px;">
+              <i class="fa-solid fa-bullhorn" style="margin-right: 4px;"></i>Publish
+            </button>
+          </div>
+        </div>
+
+        <div style="margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 18px;">
+          <label style="font-weight: bold; margin-bottom: 8px; display: block; font-size: 13px;">🗑️ Digital Passbook Event Archive:</label>
+          <button type="button" onclick="adminClearPassportEvents()" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #ef4444; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s ease;">
+            <i class="fa-solid fa-trash-can"></i> Clear/Reset Passbook Events View
+          </button>
+        </div>
+      </div>
+      
+      <div class="card" style="margin: 0; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding: 20px;">
+        <label style="font-weight: bold; margin-bottom: 8px; display: block; font-size: 14px;">📅 Add Event to Student Calendar:</label>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <input type="text" id="calendarEventTitle" placeholder="Event Title (e.g. IT Week Opening)" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 13px;">
+          <input type="date" id="calendarEventDate" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 13px;">
+          <button type="button" class="btn-success" onclick="addNewCalendarEvent()" style="padding: 8px 14px; width: auto; font-size: 13px;">
+            <i class="fa-solid fa-plus" style="margin-right: 4px;"></i>Publish Event to Calendar
+          </button>
+        </div>
+
+        <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+          <label style="font-weight: bold; margin-bottom: 8px; display: block; font-size: 13px;"><i class="fa-solid fa-calendar-days" style="margin-right: 4px;"></i>Manage / Remove Calendar Events:</label>
+          <div id="admin-calendar-manager-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto;"></div>
+        </div>
+      </div>
+
+    </div>
+    
+    <!-- Archived Events Section -->
+    <div class="card records" style="margin-bottom: 20px; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding: 20px;">
+      <div class="records-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h2 style="font-size: 15px; text-transform: uppercase; margin: 0;"><i class="fa-solid fa-box-archive" style="margin-right: 8px; color: #6c757d;"></i>Archived Events Registry</h2>
+        
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" onclick="openClearanceModal()" class="btn-success" style="width: auto; padding: 8px 14px; background-color: #22c55e; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;">
+            <i class="fa-solid fa-clipboard-check" style="margin-right: 6px;"></i>Clearance
+          </button>
+
+          <button type="button" id="btn-toggle-archive" onclick="toggleArchiveRegistry()" class="btn-secondary" style="width: auto; padding: 8px 14px; background-color: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;">
+            <i class="fa-solid fa-folder-open" style="margin-right: 6px;"></i>View Archives
+          </button>
+        </div>
+      </div>
+      
+      <div id="archived-registry-container" class="table-responsive" style="display: none; margin-top: 15px;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr>
+              <th style="text-align: left; padding: 12px; border-bottom: 2px solid var(--border-color); font-size: 13px;"><i class="fa-solid fa-calendar-day" style="margin-right: 6px;"></i>Event Title</th>
+              <th style="text-align: left; padding: 12px; border-bottom: 2px solid var(--border-color); font-size: 13px;"><i class="fa-solid fa-calendar-check" style="margin-right: 6px;"></i>Archived Date</th>
+              <th style="text-align: center; padding: 12px; border-bottom: 2px solid var(--border-color); width: 220px; font-size: 13px;"><i class="fa-solid fa-tools" style="margin-right: 6px;"></i>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="archivedTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Clearance Modal Structure -->
+    <div id="clearanceModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center;" onclick="if(event.target === this) closeClearanceModal()">
+      <div class="modal-content" style="background: var(--card-bg, #101827); padding: 20px; border-radius: 12px; width: 95%; max-width: 900px; color: var(--text-main, #fff); max-height: 85vh; overflow-y: auto; border: 1px solid var(--border-color, #334155);">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed var(--border-color, #334155); padding-bottom: 12px; margin-bottom: 15px;">
+          <h3 style="margin: 0; color: #22c55e; font-size: 18px; font-weight: bold; display: flex; align-items: center;">
+            <i class="fa-solid fa-clipboard-check" style="margin-right: 8px;"></i>Student Clearance & Sanction Registry
+          </h3>
+          <button type="button" onclick="closeClearanceModal()" style="background: transparent; color: var(--text-muted, #94a3b8); border: none; font-size: 18px; cursor: pointer;">✕</button>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+          <input type="text" id="clearanceSearchInput" placeholder="Search by student name or ID..." style="width: 100%; padding: 10px 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color, #334155); border-radius: 8px; color: var(--text-main, #fff); font-size: 14px; outline: none;">
+        </div>
+
+        <div class="table-responsive" style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: var(--text-main);">
+            <thead>
+              <tr>
+                <th style="text-align: left; padding: 10px; border-bottom: 2px solid var(--border-color, #cbd5e1); color: var(--text-main);">Student Name</th>
+                <th style="text-align: left; padding: 10px; border-bottom: 2px solid var(--border-color, #cbd5e1); color: var(--text-main);">ID</th>
+                <th style="text-align: left; padding: 10px; border-bottom: 2px solid var(--border-color, #cbd5e1); color: var(--text-main);">Events Attended</th>
+                <th style="text-align: center; padding: 10px; border-bottom: 2px solid var(--border-color, #cbd5e1); color: var(--text-main);">Status</th>
+              </tr>
+            </thead>
+            <tbody id="clearanceTableBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; flex-wrap: wrap; gap: 10px;">
+          
+          <div style="display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+            <button type="button" onclick="archiveCurrentSchoolYear()" style="background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-box-archive"></i> Archive School Year
+            </button>
+
+            <button type="button" onclick="handleViewPastArchives()" style="background: linear-gradient(135deg, #6b7280, #374151); color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-folder-open"></i> View Past Archives
+            </button>
+          </div>
+
+          <button type="button" onclick="closeClearanceModal()" style="background: var(--btn-secondary-bg, #64748b); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+            Close Window
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Live Attendance Registry Card -->
+    <div class="card records" style="border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding: 20px;">
+      <div class="records-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+        <h2 style="font-size: 15px; text-transform: uppercase; margin: 0;"><i class="fa-solid fa-clipboard-list" style="margin-right: 8px; color: var(--primary-color);"></i>Live Attendance Registry</h2>
+        <div class="table-controls" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <input type="text" id="adminSearch" placeholder="🔍 Search records..." onkeyup="filterTable()" style="width: 220px; margin-top: 0; padding: 8px 12px; font-size: 13px;">
+          <button class="btn-secondary" onclick="exportCSV()" style="width: auto; padding: 8px 14px; font-size: 13px;"><i class="fa-solid fa-file-excel" style="margin-right: 6px;"></i>Export CSV</button>
+          <button class="btn-danger" onclick="clearAndArchiveLiveRegistry()" style="width: auto; padding: 8px 14px; font-size: 13px;"><i class="fa-solid fa-trash-can" style="margin-right: 6px;"></i>Clear Logs</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th><i class="fa-solid fa-calendar" style="margin-right: 6px;"></i>Event</th>
+              <th><i class="fa-solid fa-id-badge" style="margin-right: 6px;"></i>ID Number</th>
+              <th><i class="fa-solid fa-user-graduate" style="margin-right: 6px;"></i>Full Name</th>
+              <th><i class="fa-solid fa-graduation-cap" style="margin-right: 6px;"></i>Program</th>
+              <th>🌅 M. Time In</th>
+              <th>☀️ M. Time Out</th>
+              <th>🌤️ A. Time In</th>
+              <th>🌙 A. Time Out</th>
+              <th><i class="fa-solid fa-location-dot" style="margin-right: 6px;"></i>Location</th>
+              <th style="text-align: center; width: 60px;"><i class="fa-solid fa-gear"></i></th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div> <!-- End of admin-dashboard-content -->
+
+</div> <!-- End of admin-view -->
+
+<!-- Archived Students Modal -->
+<div id="archivedStudentsModal" class="modal" onclick="if(event.target === this) closeArchivedStudentsModal()" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); align-items: center; justify-content: center;">
+  <div class="modal-content" style="background: #151922; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 24px; width: 90%; max-width: 900px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); position: relative; color: #fff; box-sizing: border-box;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+      <h3 id="modalEventTitle" style="margin: 0; font-size: 20px; font-weight: 600;">Student Logs</h3>
+      <span class="close-btn" onclick="closeArchivedStudentsModal()" style="font-size: 28px; font-weight: bold; cursor: pointer; color: #fff; line-height: 1; padding: 0 5px;">&times;</span>
+    </div>
+    
+    <p id="modalEventDate" style="margin: 0 0 15px 0; color: #8a8d93; font-size: 13px;">Archived on: --</p>
+
+    <div style="margin-bottom: 15px;">
+      <input 
+        type="text" 
+        id="modalStudentSearch" 
+        placeholder="🔍 Search by student name or ID..." 
+        oninput="filterArchivedStudentsModal()" 
+        style="width: 100%; padding: 10px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: #1e222b; color: #fff; font-size: 14px; box-sizing: border-box; outline: none;"
+      >
+    </div>
+
+    <div style="overflow-x: auto; max-height: 400px;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+        <thead>
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <th style="padding: 10px; color: #fff; white-space: nowrap;">STUDENT NAME</th>
+            <th style="padding: 10px; color: #fff; white-space: nowrap;">STUDENT ID</th>
+            <th style="padding: 10px; color: #fff; white-space: nowrap;">M. TIME IN</th>
+            <th style="padding: 10px; color: #fff; white-space: nowrap;">M. TIME OUT</th>
+            <th style="padding: 10px; color: #fff; white-space: nowrap;">A. TIME IN</th>
+            <th style="padding: 10px; color: #fff; white-space: nowrap;">A. TIME OUT</th>
+            <th style="padding: 10px; color: #fff; white-space: nowrap; text-align: center;">STATUS</th>
+          </tr>
+        </thead>
+        <tbody id="modalStudentTableBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+<div id="receiptModal" class="modal" onclick="if(event.target === this) closeReceiptModal()">
+  <div class="modal-content">
+      
+    <div style="text-align: center; border-bottom: 2px dashed #334155; padding-bottom: 15px; margin-bottom: 15px;">
+      <img src="logo.png" alt="STI Logo" style="width: 60px; height: 60px; margin-bottom: 10px; display: block; margin-left: auto; margin-right: auto;">
+      <h3 style="margin: 0; color: #3b82f6; font-size: 18px; font-weight: bold;">STI&nbsp;TAGUM&nbsp;COUNCIL&nbsp;LEADERS</h3>
+      <p style="margin: 4px 0 0 0; font-size: 13px; opacity: 0.8;">Official&nbsp;Event&nbsp;Attendance&nbsp;Receipt</p>
+    </div>
+
+    <div style="font-size: 14px; line-height: 2.0;">
+      <div style="display: flex; justify-content: space-between;"><strong style="opacity: 0.9;">Event</strong> <span id="receipt-event" style="text-align: right;">--</span></div>
+      <div style="display: flex; justify-content: space-between;"><strong style="opacity: 0.9;">Student&nbsp;Name</strong> <span id="receipt-name" style="text-align: right;">--</span></div>
+      <div style="display: flex; justify-content: space-between;"><strong style="opacity: 0.9;">Student&nbsp;ID</strong> <span id="receipt-id" style="text-align: right;">--</span></div>
+      <div style="display: flex; justify-content: space-between;"><strong style="opacity: 0.9;">Program&nbsp;/&nbsp;Strand</strong> <span id="receipt-course" style="text-align: right;">--</span></div>
+      <div style="display: flex; justify-content: space-between;"><strong style="opacity: 0.9;">Action&nbsp;Logged</strong> <span id="receipt-action" style="font-weight: bold; color: #22c55e; text-align: right;">--</span></div>
+      <div style="display: flex; justify-content: space-between;"><strong style="opacity: 0.9;">Timestamp</strong> <span id="receipt-time" style="text-align: right;">--</span></div>
+      <div style="display: flex; justify-content: space-between;"><strong style="opacity: 0.9;">Location&nbsp;Status</strong> <span id="receipt-location" style="text-align: right;">--</span></div>
+    </div>
+
+    <div style="background: rgba(59,130,246,0.15); padding: 12px; border-radius: 8px; margin-top: 15px; text-align: center; font-size: 13px; color: #22c55e; font-weight: 500;">
+      ✓&nbsp;Verified&nbsp;via&nbsp;Geofence&nbsp;&amp;&nbsp;OTP&nbsp;Security
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+      <button type="button" onclick="downloadReceiptImage()" style="flex: 1; background-color: #22c55e; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+        Save as Image
+      </button>
+      <button type="button" id="modalCloseBtn" onclick="closeReceiptModal()" style="flex: 1; background-color: #64748b; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+        Close Window
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="admin-loading-overlay" class="loading-overlay">
+  <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+    <div class="spinner"></div>
+    <p id="loading-text" style="color: white; margin-top: 10px; font-weight: 600;">Acquiring GPS Location...</p>
+  </div>
+</div>
+
+<!-- Past School Year Archives Viewer Modal -->
+<div id="archiveViewerModal" class="modal" onclick="if(event.target === this) closeArchiveViewerModal()" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center;">
+  <div class="modal-content" style="background: var(--card-bg, #101827); padding: 20px; border-radius: 12px; width: 95%; max-width: 900px; color: var(--text-main, #fff); max-height: 85vh; overflow-y: auto; border: 1px solid var(--border-color, #334155);">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed var(--border-color, #334155); padding-bottom: 12px; margin-bottom: 15px;">
+      <h3 style="margin: 0; color: #3b82f6; font-size: 18px; font-weight: bold; display: flex; align-items: center;">
+        <i class="fa-solid fa-folder-open" style="margin-right: 8px;"></i>Past School Year Archives Viewer
+      </h3>
+      <button type="button" onclick="closeArchiveViewerModal()" style="background: transparent; color: var(--text-muted, #94a3b8); border: none; font-size: 18px; cursor: pointer;">✕</button>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted, #94a3b8);">Select School Year Archive:</label>
+      <select id="archiveYearSelect" onchange="loadArchivedYearData(this.value)" style="width: 100%; padding: 10px 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color, #334155); border-radius: 8px; color: var(--text-main, #fff); font-size: 14px; outline: none;">
+        <option value="">-- Choose School Year --</option>
+      </select>
+    </div>
+
+    <div class="table-responsive" style="overflow-x: auto; max-height: 400px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: var(--text-main);">
+        <thead>
+          <tr>
+            <th style="text-align: left; padding: 10px; border-bottom: 2px solid var(--border-color, #334155);">Student Name</th>
+            <th style="text-align: left; padding: 10px; border-bottom: 2px solid var(--border-color, #334155);">ID</th>
+            <th style="text-align: left; padding: 10px; border-bottom: 2px solid var(--border-color, #334155);">Events Attended</th>
+            <th style="text-align: center; padding: 10px; border-bottom: 2px solid var(--border-color, #334155);">Morning In / Out</th>
+            <th style="text-align: center; padding: 10px; border-bottom: 2px solid var(--border-color, #334155);">Afternoon In / Out</th>
+            <th style="text-align: center; padding: 10px; border-bottom: 2px solid var(--border-color, #334155);">Status</th>
+          </tr>
+        </thead>
+        <tbody id="archiveTableBody">
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 20px; opacity: 0.7;">Select a school year above to view logs.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display: flex !important; visibility: visible !important; opacity: 1 !important; justify-content: space-between !important; align-items: center !important; margin-top: 25px !important; border-top: 2px solid #334155 !important; padding-top: 15px !important; position: relative !important; z-index: 99999 !important;">
+      <button type="button" onclick="closeArchiveViewerModal(); openClearanceModal();" style="background: #475569 !important; color: #ffffff !important; border: 1px solid #ffffff !important; padding: 10px 18px !important; border-radius: 6px !important; cursor: pointer !important; font-weight: bold !important; display: inline-flex !important; align-items: center !important; gap: 6px !important; font-size: 14px !important; visibility: visible !important; opacity: 1 !important;">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <button type="button" onclick="closeArchiveViewerModal()" style="background: #ef4444 !important; color: #ffffff !important; border: none !important; padding: 10px 20px !important; border-radius: 6px !important; cursor: pointer !important; font-weight: bold !important; display: inline-block !important; visibility: visible !important; opacity: 1 !important;">
+        Close Window
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+
+</body>
+</html>

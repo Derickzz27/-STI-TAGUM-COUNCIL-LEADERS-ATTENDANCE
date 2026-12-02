@@ -1,0 +1,616 @@
+/* ==========================================
+   CLEARANCE MODAL (Ultra-Modern + Search Bar)
+   ========================================== */
+
+#clearanceModal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(8, 12, 20, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#clearanceModal.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Modal Content Container */
+#clearanceModal .modal-content, 
+#clearanceModal .modal-content-card,
+#clearanceModal > div {
+  transform: scale(0.9) translateY(15px);
+  opacity: 0;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%) !important;
+  color: #1e3a8a !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.3), 0 0 0 1px rgba(30, 58, 138, 0.08) inset !important;
+  padding: 36px !important;
+  max-width: 900px;
+  width: 92%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease-in-out !important;
+}
+
+/* Decorative Top Accent Glow Bar */
+#clearanceModal .modal-content::before,
+#clearanceModal .modal-content-card::before,
+#clearanceModal > div::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #2563eb, #38bdf8, #1e3a8a);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+}
+
+/* Custom Styled Scrollbar */
+#clearanceModal .modal-content::-webkit-scrollbar,
+#clearanceModal .modal-content-card::-webkit-scrollbar,
+#clearanceModal > div::-webkit-scrollbar {
+  width: 6px;
+}
+#clearanceModal .modal-content::-webkit-scrollbar-thumb,
+#clearanceModal .modal-content-card::-webkit-scrollbar-thumb,
+#clearanceModal > div::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 20px;
+}
+
+#clearanceModal.show .modal-content, 
+#clearanceModal.show .modal-content-card,
+#clearanceModal.show > div {
+  transform: scale(1) translateY(0) !important;
+  opacity: 1 !important;
+}
+
+/* Typography & Content Colors */
+#clearanceModal #clearanceTableBody td,
+#clearanceModal #clearanceTableBody td *,
+#clearanceModal th,
+#clearanceModal h3,
+#clearanceModal p,
+#clearanceModal span:not(.status-badge) {
+  color: #1e3a8a !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #1e3a8a !important;
+  font-family: inherit;
+}
+
+#clearanceModal h3 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* --- SEARCH BAR STYLING --- */
+#clearanceSearchInput {
+  width: 100%;
+  padding: 12px 18px;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1e3a8a !important;
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  outline: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  transition: all 0.25s ease;
+}
+
+#clearanceSearchInput:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#clearanceSearchInput::placeholder {
+  color: #94a3b8;
+}
+
+/* Table Design Enhancement */
+#clearanceModal table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  margin-top: 5px;
+}
+
+#clearanceModal thead tr,
+#clearanceModal th {
+  background-color: transparent !important;
+  color: #64748b !important;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  padding: 8px 16px !important;
+  border: none !important;
+}
+
+/* Floating Card-Like Table Rows */
+#clearanceModal tbody tr {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#clearanceModal tbody tr:hover {
+  transform: translateY(-3px);
+}
+
+#clearanceModal td {
+  background-color: #ffffff !important;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 18px 16px !important;
+  font-weight: 500;
+  font-size: 0.92rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+#clearanceModal tbody tr td:first-child {
+  border-left: 1px solid #e2e8f0;
+  border-top-left-radius: 14px;
+  border-bottom-left-radius: 14px;
+}
+
+#clearanceModal tbody tr td:last-child {
+  border-right: 1px solid #e2e8f0;
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+#clearanceModal tbody tr:hover td {
+  background-color: #ffffff !important;
+  box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.08);
+  border-color: #cbd5e1;
+}
+
+/* Polished Status Badge for Sanctioned State */
+#clearanceModal .status-badge,
+#clearanceModal td span.sanctioned,
+#clearanceModal td .badge-sanctioned {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+  color: #991b1b !important;
+  -webkit-text-fill-color: #991b1b !important;
+  border: 1px solid #f87171 !important;
+  box-shadow: 0 2px 5px rgba(153, 27, 27, 0.1);
+}/* ==========================================
+   CLEARANCE MODAL (Ultra-Modern + Search Bar)
+   ========================================== */
+
+#clearanceModal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(8, 12, 20, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#clearanceModal.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Modal Content Container */
+#clearanceModal .modal-content, 
+#clearanceModal .modal-content-card,
+#clearanceModal > div {
+  transform: scale(0.9) translateY(15px);
+  opacity: 0;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%) !important;
+  color: #1e3a8a !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.3), 0 0 0 1px rgba(30, 58, 138, 0.08) inset !important;
+  padding: 36px !important;
+  max-width: 900px;
+  width: 92%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease-in-out !important;
+}
+
+/* Decorative Top Accent Glow Bar */
+#clearanceModal .modal-content::before,
+#clearanceModal .modal-content-card::before,
+#clearanceModal > div::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #2563eb, #38bdf8, #1e3a8a);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+}
+
+/* Custom Styled Scrollbar */
+#clearanceModal .modal-content::-webkit-scrollbar,
+#clearanceModal .modal-content-card::-webkit-scrollbar,
+#clearanceModal > div::-webkit-scrollbar {
+  width: 6px;
+}
+#clearanceModal .modal-content::-webkit-scrollbar-thumb,
+#clearanceModal .modal-content-card::-webkit-scrollbar-thumb,
+#clearanceModal > div::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 20px;
+}
+
+#clearanceModal.show .modal-content, 
+#clearanceModal.show .modal-content-card,
+#clearanceModal.show > div {
+  transform: scale(1) translateY(0) !important;
+  opacity: 1 !important;
+}
+
+/* Typography & Content Colors */
+#clearanceModal #clearanceTableBody td,
+#clearanceModal #clearanceTableBody td *,
+#clearanceModal th,
+#clearanceModal h3,
+#clearanceModal p,
+#clearanceModal span:not(.status-badge) {
+  color: #1e3a8a !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #1e3a8a !important;
+  font-family: inherit;
+}
+
+#clearanceModal h3 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* --- SEARCH BAR STYLING --- */
+#clearanceSearchInput {
+  width: 100%;
+  padding: 12px 18px;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1e3a8a !important;
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  outline: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  transition: all 0.25s ease;
+}
+
+#clearanceSearchInput:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#clearanceSearchInput::placeholder {
+  color: #94a3b8;
+}
+
+/* Table Design Enhancement */
+#clearanceModal table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  margin-top: 5px;
+}
+
+#clearanceModal thead tr,
+#clearanceModal th {
+  background-color: transparent !important;
+  color: #64748b !important;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  padding: 8px 16px !important;
+  border: none !important;
+}
+
+/* Floating Card-Like Table Rows */
+#clearanceModal tbody tr {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#clearanceModal tbody tr:hover {
+  transform: translateY(-3px);
+}
+
+#clearanceModal td {
+  background-color: #ffffff !important;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 18px 16px !important;
+  font-weight: 500;
+  font-size: 0.92rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+#clearanceModal tbody tr td:first-child {
+  border-left: 1px solid #e2e8f0;
+  border-top-left-radius: 14px;
+  border-bottom-left-radius: 14px;
+}
+
+#clearanceModal tbody tr td:last-child {
+  border-right: 1px solid #e2e8f0;
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+#clearanceModal tbody tr:hover td {
+  background-color: #ffffff !important;
+  box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.08);
+  border-color: #cbd5e1;
+}
+
+/* Polished Status Badge for Sanctioned State */
+#clearanceModal .status-badge,
+#clearanceModal td span.sanctioned,
+#clearanceModal td .badge-sanctioned {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+  color: #991b1b !important;
+  -webkit-text-fill-color: #991b1b !important;
+  border: 1px solid #f87171 !important;
+  box-shadow: 0 2px 5px rgba(153, 27, 27, 0.1);
+}
+
+/* ==========================================
+   PAST SCHOOL YEAR ARCHIVE MODAL (Ultra-Modern)
+   ========================================== */
+
+#archiveViewerModal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(8, 12, 20, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#archiveViewerModal.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Modal Content Container */
+#archiveViewerModal .modal-content, 
+#archiveViewerModal .modal-content-card,
+#archiveViewerModal > div {
+  transform: scale(0.9) translateY(15px);
+  opacity: 0;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%) !important;
+  color: #1e3a8a !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.3), 0 0 0 1px rgba(30, 58, 138, 0.08) inset !important;
+  padding: 36px !important;
+  max-width: 900px;
+  width: 92%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease-in-out !important;
+}
+
+/* Decorative Top Accent Glow Bar */
+#archiveViewerModal .modal-content::before,
+#archiveViewerModal .modal-content-card::before,
+#archiveViewerModal > div::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #2563eb, #38bdf8, #1e3a8a);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+}
+
+/* Custom Styled Scrollbar */
+#archiveViewerModal .modal-content::-webkit-scrollbar,
+#archiveViewerModal .modal-content-card::-webkit-scrollbar,
+#archiveViewerModal > div::-webkit-scrollbar {
+  width: 6px;
+}
+#archiveViewerModal .modal-content::-webkit-scrollbar-thumb,
+#archiveViewerModal .modal-content-card::-webkit-scrollbar-thumb,
+#archiveViewerModal > div::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 20px;
+}
+
+#archiveViewerModal.show .modal-content, 
+#archiveViewerModal.show .modal-content-card,
+#archiveViewerModal.show > div {
+  transform: scale(1) translateY(0) !important;
+  opacity: 1 !important;
+}
+
+/* Typography & Content Colors */
+#archiveViewerModal #archiveTableBody td,
+#archiveViewerModal #archiveTableBody td *,
+#archiveViewerModal th,
+#archiveViewerModal h3,
+#archiveViewerModal p,
+#archiveViewerModal label,
+#archiveViewerModal span:not(.status-badge) {
+  color: #1e3a8a !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #1e3a8a !important;
+  font-family: inherit;
+}
+
+#archiveViewerModal h3 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#archiveViewerModal label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+/* --- ARCHIVE YEAR SELECT DROPDOWN STYLING --- */
+#archiveYearSelect {
+  width: 100%;
+  padding: 12px 18px;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1e3a8a !important;
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  outline: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  transition: all 0.25s ease;
+}
+
+#archiveYearSelect:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Table Design Enhancement */
+#archiveViewerModal table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  margin-top: 5px;
+}
+
+#archiveViewerModal thead tr,
+#archiveViewerModal th {
+  background-color: transparent !important;
+  color: #64748b !important;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  padding: 8px 16px !important;
+  border: none !important;
+}
+
+/* Floating Card-Like Table Rows */
+#archiveViewerModal tbody tr {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#archiveViewerModal tbody tr:hover {
+  transform: translateY(-3px);
+}
+
+#archiveViewerModal td {
+  background-color: #ffffff !important;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 18px 16px !important;
+  font-weight: 500;
+  font-size: 0.92rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+#archiveViewerModal tbody tr td:first-child {
+  border-left: 1px solid #e2e8f0;
+  border-top-left-radius: 14px;
+  border-bottom-left-radius: 14px;
+}
+
+#archiveViewerModal tbody tr td:last-child {
+  border-right: 1px solid #e2e8f0;
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+#archiveViewerModal tbody tr:hover td {
+  background-color: #ffffff !important;
+  box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.08);
+  border-color: #cbd5e1;
+}
+
+/* Polished Status Badges for Archive Table */
+#archiveViewerModal .status-badge,
+#archiveViewerModal td span.sanctioned,
+#archiveViewerModal td .badge-sanctioned {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+  color: #991b1b !important;
+  -webkit-text-fill-color: #991b1b !important;
+  border: 1px solid #f87171 !important;
+  box-shadow: 0 2px 5px rgba(153, 27, 27, 0.1);
+}
+

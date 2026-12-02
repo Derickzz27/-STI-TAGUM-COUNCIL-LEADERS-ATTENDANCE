@@ -1,0 +1,784 @@
+/* =================================================================
+   Buttons with 3D Depth
+================================================================ */
+button {
+  width: 100%;
+  padding: 15px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--primary-color);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease;
+  box-shadow: 0 6px 0 var(--primary-hover), 0 10px 20px rgba(13, 40, 87, 0.15);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 var(--primary-hover), 0 14px 24px rgba(13, 40, 87, 0.25);
+}
+
+button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--primary-hover), 0 4px 8px rgba(13, 40, 87, 0.1);
+}
+
+button.btn-secondary {
+  background: #475569;
+  box-shadow: 0 6px 0 #334155, 0 10px 20px rgba(71, 85, 105, 0.15);
+}
+button.btn-secondary:hover {
+  box-shadow: 0 8px 0 #334155, 0 14px 24px rgba(71, 85, 105, 0.25);
+}
+button.btn-secondary:active {
+  box-shadow: 0 2px 0 #334155, 0 4px 8px rgba(71, 85, 105, 0.1);
+}
+
+button.btn-danger {
+  background: var(--danger-red);
+  box-shadow: 0 6px 0 #b91c1c, 0 10px 20px rgba(220, 38, 38, 0.15);
+}
+button.btn-danger:hover {
+  box-shadow: 0 8px 0 #b91c1c, 0 14px 24px rgba(220, 38, 38, 0.25);
+}
+button.btn-danger:active {
+  box-shadow: 0 2px 0 #b91c1c, 0 4px 8px rgba(220, 38, 38, 0.1);
+}
+
+button.btn-success {
+  background: var(--success-green);
+  box-shadow: 0 6px 0 #047857, 0 10px 20px rgba(5, 150, 105, 0.15);
+  animation: success3DPulse 3s infinite ease-in-out;
+}
+
+
+/* =================================================================
+   Permanent Blue Shadow for Lock/Unlock Attendance Button
+================================================================ */
+button[onclick*="lock"], 
+button[onclick*="Lock"], 
+.lock-btn, 
+.btn-lock {
+  box-shadow: 0 8px 20px rgba(13, 40, 87, 0.45) !important;
+  transition: transform 0.2s ease !important;
+}
+
+button[onclick*="lock"]:active, 
+button[onclick*="Lock"]:active, 
+.lock-btn:active, 
+.btn-lock:active {
+  box-shadow: 0 8px 20px rgba(13, 40, 87, 0.45) !important;
+  transform: translateY(1px) !important;
+}
+
+/* =================================================================
+   Remove Red "X" Button
+================================================================ */
+button[onclick*="remove"], 
+button[onclick*="delete"]:not([onclick*="deleteArchivedEvent"]), 
+button[onclick*="close"]:not([onclick*="closeArchivedStudentsModal"]), 
+.remove-btn, 
+.delete-btn, 
+.close-btn {
+  display: none !important;
+}
+
+/* =================================================================
+   Force Table Content Text to White in Dark Theme
+================================================================ */
+body.dark-theme table,
+body.dark-theme tr,
+body.dark-theme td,
+body.dark-theme th,
+body.dark-theme .table-responsive,
+body.dark-theme .data-table {
+  color: #ffffff !important;
+}
+
+body.dark-theme td *,
+body.dark-theme th * {
+  color: #ffffff !important;
+}
+
+/* =================================================================
+   Shift Table Content Right
+================================================================ */
+
+table th, 
+table td {
+  border: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  text-align: center !important;
+}
+
+/* Force flex centering specifically on the table header cells so the icon and text group in the middle */
+table th {
+  display: table-cell !important;
+  text-align: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Center contents inside table headers */
+table th i {
+  margin-right: 6px;
+}
+
+/* =================================================================
+   Archived Table Row Enhancements (Matching Attendance Table & 3D Lift)
+================================================================ */
+tbody#archivedTableBody tr:nth-child(even) {
+  background-color: rgba(13, 40, 87, 0.02);
+}
+
+body.dark-theme tbody#archivedTableBody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+tbody#archivedTableBody tr {
+  transform-style: preserve-3d;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.3s ease;
+}
+
+tbody#archivedTableBody tr:hover {
+  transform: translateZ(12px) scale(1.01);
+  background-color: var(--card-bg);
+  box-shadow: 0 10px 25px -5px rgba(13, 40, 87, 0.12);
+  z-index: 10;
+  position: relative;
+}
+
+body.dark-theme tbody#archivedTableBody tr:hover {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+tbody#archivedTableBody tr:hover td {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+
+/* =================================================================
+   Admin Section & Metrics
+================================================================ */
+.admin-auth-container {
+  max-width: 440px;
+  margin: 70px auto;
+  text-align: center;
+  padding: 45px 35px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-hover);
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.auth-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 24px auto;
+  background: var(--bg-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--border-color);
+}
+
+.auth-title {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  color: var(--text-main);
+  font-weight: 800;
+}
+
+.auth-subtitle {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0 0 28px 0;
+}
+
+.password-field-group {
+  position: relative;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+}
+
+.password-field-group input {
+  padding-right: 50px;
+  text-align: center;
+  font-size: 16px;
+  letter-spacing: 3px;
+  font-weight: 600;
+  height: 52px;
+}
+
+.btn-toggle-pass {
+  position: absolute;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+}
+
+/* Disable native browser password reveal buttons */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none !important;
+}
+
+input::-webkit-credentials-auto-fill-button,
+input::-webkit-contacts-auto-fill-button {
+  visibility: hidden !important;
+  display: none !important;
+}
+
+.admin-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 20px 28px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 25px;
+  box-shadow: var(--shadow-subtle);
+}
+
+.admin-dashboard-header h2 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.metric-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(13, 40, 87, 0.05) 0%, rgba(13, 40, 87, 0.12) 100%);
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.metric-data h3 {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.metric-data p {
+  margin: 4px 0 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+/* =================================================================
+   Global System Size Reducer
+================================================================ */
+html {
+  zoom: 0.90;
+}
+
+/* =================================================================
+   Fix: Archive Button & Current Event Text Visibility
+================================================================ */
+.btn-chat-archive,
+.btn-chat-archive span,
+.btn-chat-archive *,
+[class*="archive"] {
+  color: var(--text-main) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.lock-control-card, 
+.lock-control-card p, 
+.lock-control-card span, 
+div[style*="CURRENT EVENT"] {
+  color: var(--text-main) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.lock-control-card p:last-child,
+.current-event-text {
+  color: var(--text-main) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* =================================================================
+   Fix: Force Text to White in Dark Theme
+================================================================ */
+body.dark-theme,
+body.dark-theme p,
+body.dark-theme span,
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme h4,
+body.dark-theme h5,
+body.dark-theme h6,
+body.dark-theme label,
+body.dark-theme li,
+body.dark-theme a {
+  color: var(--text-main);
+}
+
+/* Fix: Force Current Event Text to White in Dark Mode*/
+body.dark-theme .active-event-box label,
+body.dark-theme .active-event-box div {
+  color: #ffffff !important;
+}
+
+/* =================================================================
+   Fix: Archive Button Colors in Dark Theme
+================================================================ */
+body.dark-theme .btn-chat-archive {
+  background-color: var(--card-bg) !important;
+  color: #ffffff !important;
+  border-color: var(--border-color) !important;
+}
+
+body.dark-theme .btn-chat-archive *,
+body.dark-theme .btn-chat-archive i,
+body.dark-theme .btn-chat-archive span {
+  color: #ffffff !important;
+}
+
+/* =================================================================
+   Fix: Remove Time Option (Dropdown/Select) from Active Event Box
+================================================================ */
+.active-event-box select,
+.lock-control-card select#adminEventDurationSelect,
+.lock-control-card .time-option-select,
+.lock-control-card select:not(#adminEventSelect) {
+  display: none !important;
+}
+
+/* Prevent icons and child elements from trapping clicks, excluding archive buttons */
+button:not([onclick*="deleteArchivedEvent"]):not([onclick*="openArchivedStudentsModalFromData"]) i, 
+button:not([onclick*="deleteArchivedEvent"]):not([onclick*="openArchivedStudentsModalFromData"]) span {
+  pointer-events: none !important;
+}
+
+button:focus, button:active {
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Loading Overlay Styles */
+#app-loading-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+
+#app-loading-overlay.active {
+  display: flex;
+}
+
+.spinner-box {
+  background: white;
+  padding: 20px 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  text-align: center;
+  font-weight: 600;
+  color: #333;
+}
+
+.spinner-icon {
+  animation: spin 1s linear infinite;
+  font-size: 24px;
+  color: var(--primary-color);
+  margin-bottom: 8px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+#studentCourseDisplay option.dropdown-group-separator {
+    font-weight: bold;
+    color: #555;
+    background-color: #f0f0f0;
+    pointer-events: none;
+}
+
+/* =================================================================
+   Enhanced UI & Dynamic Theme-Aware Card Shadows (Blue Glow for Light)
+================================================================ */
+
+/* Light Mode: Vibrant Blue Glow Shadow */
+.form-group.active-event-box,
+.lock-control-card,
+.card,
+.admin-auth-container,
+.records {
+    background-color: var(--card-bg, #ffffff) !important;
+    box-shadow: 0 10px 30px 0 rgba(37, 99, 235, 0.3), 0 0 20px rgba(37, 99, 235, 0.15) !important;
+    border: 1px solid var(--border-color, rgba(37, 99, 235, 0.2)) !important;
+    color: var(--text-main) !important;
+    padding: 20px;
+    border-radius: var(--radius-lg, 12px);
+    transition: all 0.3s ease;
+}
+
+/* Dark Theme: Luminous White/Glow Shadow */
+body.dark-theme .form-group.active-event-box,
+body.dark-theme .lock-control-card,
+body.dark-theme .card,
+body.dark-theme .admin-auth-container,
+body.dark-theme .records {
+    box-shadow: 0 12px 35px 0 rgba(255, 255, 255, 0.25), 0 0 25px rgba(255, 255, 255, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Clean text hierarchy inside cards */
+.form-group.active-event-box label,
+.form-group.active-event-box div,
+.form-group.active-event-box span,
+.lock-control-card label,
+.lock-control-card div,
+.lock-control-card span,
+#student-active-event-display,
+#current-event-label {
+    color: var(--text-main) !important;
+}
+
+/* Modern, Sleek Form Inputs with Shadows */
+.form-control,
+.form-select {
+    border: 1.5px solid var(--border-color, #cbd5e1) !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05) !important;
+    border-radius: var(--radius-sm, 8px) !important;
+    background-color: var(--card-bg, #ffffff) !important;
+    color: var(--text-main) !important;
+    padding: 12px 16px;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Smooth Focus State with Subtle Glow and Depth */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 3px rgba(13, 40, 87, 0.15), 0 6px 14px rgba(0, 0, 0, 0.08) !important;
+    outline: none !important;
+}
+
+/* Crisp Form Labels */
+.form-group label {
+    color: var(--text-main) !important;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: inline-block;
+}
+
+/* ========================================== */
+/* FIX: ADMIN LOGIN ACCESS DASHBOARD BUTTON   */
+/* ========================================== */
+#btn-unlock-admin,
+.btn-auth-submit {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  background: linear-gradient(135deg, var(--primary-color, #007bff) 0%, var(--primary-hover, #0056b3) 100%) !important;
+  color: #ffffff !important;
+  padding: 14px 20px !important;
+  border-radius: var(--radius-sm, 8px) !important;
+  border: none !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  z-index: 10 !important;
+  position: relative !important;
+  box-shadow: 0 8px 20px -4px var(--primary-glow, rgba(0, 123, 255, 0.25)) !important;
+  transition: background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+#btn-unlock-admin:hover,
+.btn-auth-submit:hover {
+  box-shadow: 0 12px 25px -5px var(--primary-glow, rgba(0, 123, 255, 0.35)) !important;
+  filter: brightness(1.05) !important;
+}
+
+#btn-unlock-admin:active,
+.btn-auth-submit:active {
+  transform: scale(0.98) !important;
+}
+
+@keyframes alertPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.custom-alert-box {
+  animation: alertPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: all 0.3s ease;
+}
+
+.btn-success:active {
+  transform: scale(0.97);
+  transition: transform 0.1s ease;
+}
+
+.btn-success {
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.btn-success:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes scaleUpModal {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* =====================================================================================
+   12. Responsive Media Queries & True Edge-to-Edge Mobile Layout
+===================================================================================== */
+@media screen and (max-width: 430px) {
+  html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #0b1329 !important;
+  }
+
+  /* Structural containers */
+  .container, #app, main, .wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  
+  /* Standardize ALL cards to have identical styling, borders, and margins */
+  .header, .logo-container, .brand-header, .card, div[class*="card"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-bottom: 12px !important;
+    padding: 14px 12px !important;
+    border-radius: 12px !important;
+  }
+
+  /* TOP BANNER: Stacks vertically on mobile so buttons move underneath */
+  #app-main-banner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin-bottom: 12px !important;
+    padding: 14px 12px !important;
+    gap: 12px !important;
+  }
+
+  /* Inner row for Logo + Text */
+  #app-main-banner > div:first-child {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    gap: 12px !important;
+  }
+
+  /* Increased logo size on mobile */
+  #app-main-banner img {
+    height: 56px !important;
+    width: 56px !important;
+    min-width: 56px !important;
+    flex-shrink: 0 !important;
+  }
+
+  #app-main-banner > div:first-child > div:last-child {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+
+  /* Increased title text size on mobile */
+  #app-main-banner h1 {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+    margin: 0 0 3px 0 !important;
+  }
+
+  /* Increased subtitle text size on mobile */
+  #app-main-banner p {
+    font-size: 10px !important;
+    white-space: normal !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Synchronized Navigation Container matching App Main Banner style */
+  .card-part-2, .nav-buttons-container, .portal-nav, div[class*="nav"], #portal-nav-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 14px 12px !important;
+    gap: 12px !important;
+    background: var(--card-bg, #ffffff) !important;
+    border: 1px solid var(--border-color, #e5e7eb) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;
+  }
+
+  /* Synchronized button sizing inside the navigation bar */
+  .card-part-2 button, .card-part-2 a, .nav-buttons-container button, #portal-nav-bar button {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    font-size: 9px !important;
+    padding: 10px 4px !important;
+    white-space: nowrap !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  #btn-admin-view {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 36px !important;
+    padding: 10px 10px !important;
+    font-size: 11px !important;
+  }
+
+  /* LOCK CONTROL CARD */
+  .lock-control-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 14px 12px !important;
+  }
+
+  .lock-control-card .lock-info {
+    width: 100% !important;
+    text-align: left !important;
+  }
+
+  .lock-control-card .lock-info p {
+    white-space: normal !important;
+    font-size: 11px !important;
+    justify-content: center;
+  }
+
+  .lock-control-card button {
+    width: auto !important;
+    min-width: 180px !important;
+    max-width: 240px !important;
+    margin: 0 auto !important;
+    padding: 8px 12px !important;
+    font-size: 11px !important;
+  }
+
+  /* Standard content grids span full width */
+  .dashboard-grid, .admin-metrics {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  table th, table td {
+    padding: 6px 4px !important;
+    font-size: 11px !important;
+  }
+
+  .modal-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+    border-radius: 12px !important;
+    z-index: 10000 !important;
+  }
+
+  button, a, input, select, [onclick] {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+  }
+}

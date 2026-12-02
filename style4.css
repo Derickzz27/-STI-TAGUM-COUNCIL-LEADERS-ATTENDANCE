@@ -1,0 +1,644 @@
+/* =================================================================
+   Global Theme Colors & Variables
+================================================================ */
+:root {
+  --accent-color: #1e3a8a; /* Dark Blue for Light Mode */
+  --accent-glow: rgba(30, 58, 138, 0.25);
+  --bg-dark: #0b0f19;
+  --card-bg: #131b2e;
+  --text-main: #f8fafc;
+  --border-color: #1e293b;
+}
+
+/* --- Force Full Page Dark Mode Override --- */
+html:has(.dark-mode), body:has(.dark-mode), .dark-mode {
+  background-color: var(--bg-dark) !important;
+  color: var(--text-main) !important;
+}
+
+/* Also ensure any main container backgrounds switch properly */
+.dark-mode .dashboard-container, 
+.dark-mode .card, 
+.dark-mode wrapper {
+  background-color: var(--card-bg) !important;
+  color: var(--text-main) !important;
+}
+
+/* --- Global Smooth Transitions --- */
+*, *::before, *::after {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* --- Card & Container Entrance Animation --- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-group, .card, .dashboard-container {
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --- Input Focus Glow Effect (Adapts dynamically to Light/Dark mode) --- */
+input[type="time"], input[type="text"], select {
+  transition: all 0.25s ease;
+}
+
+input[type="time"]:focus, input[type="text"]:focus, select:focus {
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.form-group, .card, .dashboard-container {
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --- Input Focus Glow Effect (Adapts dynamically to Light/Dark mode) --- */
+input[type="time"], input[type="text"], select {
+  transition: all 0.25s ease;
+}
+
+input[type="time"]:focus, input[type="text"]:focus, select:focus {
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+/* --- Interactive Button Effects --- */
+.btn-success, button {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-success:hover, button:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
+}
+
+.btn-success:active, button:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Success / Notification Alert Pop Animation --- */
+@keyframes alertPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.locked-state, .unlocked-state {
+  animation: alertPopIn 0.3s ease-out forwards;
+}
+
+@keyframes softPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.fa-clock, .fa-solid {
+  animation: softPulse 3s infinite ease-in-out;
+}
+
+/* Smoothly animate when the time value appears or clears */
+input[type="time"] {
+  transition: all 0.3s ease-in-out;
+}
+
+input[type="time"]:not(:placeholder-shown) {
+  border-color: var(--accent-color);
+  background-color: var(--accent-glow);
+}
+
+@keyframes badgeGlow {
+  0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  70% { box-shadow: 0 0 0 6px rgba(0, 0, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+}
+
+.status-badge, .badge-open {
+  animation: badgeGlow 2s infinite;
+}
+
+.badge-locked {
+  animation: none;
+  filter: grayscale(0.2);
+}
+
+@keyframes rowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+tbody tr {
+  animation: rowFadeIn 0.3s ease-out forwards;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+  transform: scale(1.002);
+}
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7); /* Adjust darkness as needed */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* Ensures it sits on top of everything */
+}
+
+/* --- Dark Mode Ambient Lighting & Transition --- */
+body.light-to-dark-transition {
+  animation: lightsOutBlackout 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes lightsOutBlackout {
+  0% {
+    filter: brightness(1);
+  }
+  40% {
+    background-color: #000000;
+    filter: brightness(0.1);
+  }
+  100% {
+    background-color: var(--bg-dark);
+    filter: brightness(1);
+  }
+}
+
+/* Elements styling for Dark Mode */
+body.dark-mode .card, 
+body.dark-mode .form-group, 
+body.dark-mode .dashboard-container,
+body.dark-mode .modal-content-card {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode input[type="time"], 
+body.dark-mode input[type="text"], 
+body.dark-mode select {
+  background-color: #090d16;
+  color: var(--text-main);
+  border-color: #263548;
+}
+
+/* ==========================================
+   1. LIGHT MODE (When dark-mode class is NOT present)
+   ========================================== */
+body:not(.dark-mode) #archivedStudentsModal .modal-content {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #d1d5db !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+}
+
+body:not(.dark-mode) #archivedStudentsModal h3,
+body:not(.dark-mode) #archivedStudentsModal p,
+body:not(.dark-mode) #archivedStudentsModal span,
+body:not(.dark-mode) #archivedStudentsModal th,
+body:not(.dark-mode) #archivedStudentsModal td {
+  color: #000000 !important;
+}
+
+body:not(.dark-mode) #archivedStudentsModal thead tr,
+body:not(.dark-mode) #archivedStudentsModal th {
+  background-color: #f3f4f6 !important;
+}
+
+body:not(.dark-mode) #archivedStudentsModal td {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #e5e7eb !important;
+}
+
+body:not(.dark-mode) #archivedStudentsModal input {
+  background-color: #f9fafb !important;
+  color: #000000 !important;
+  border: 1px solid #9ca3af !important;
+}
+
+/* Modal Background Overlay - Slower fade */
+#archivedStudentsModal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out; /* Changed from 0.3s to 0.8s */
+}
+
+/* The Pop-in Box Animation - Slower scale and transition */
+#archivedStudentsModal .modal-content-box {
+  transform: scale(0.7); /* Starts slightly smaller for a more dramatic pop */
+  opacity: 0;
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.8s ease-in-out; /* Changed to 0.8s */
+}
+
+/* Active State */
+#archivedStudentsModal.show {
+  opacity: 1;
+}
+
+#archivedStudentsModal.show .modal-content-box {
+  transform: scale(1);
+  opacity: 1;
+}
+
+
+/* ==========================================
+   2. DARK MODE (When body HAS the .dark-mode class)
+   ========================================== */
+body.dark-mode #archivedStudentsModal .modal-content {
+  background-color: #151922 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.dark-mode #archivedStudentsModal h3,
+body.dark-mode #archivedStudentsModal span,
+body.dark-mode #archivedStudentsModal th {
+  color: #ffffff !important;
+}
+
+body.dark-mode #archivedStudentsModal p {
+  color: #8a8d93 !important;
+}
+
+body.dark-mode #archivedStudentsModal thead tr,
+body.dark-mode #archivedStudentsModal th {
+  background-color: #1e222b !important;
+}
+
+body.dark-mode #archivedStudentsModal td {
+  background-color: #151922 !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark-mode #archivedStudentsModal input {
+  background-color: #1e222b !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Target the warning icon/symbol inside the Sanctioned badge */
+#archivedStudentsModal .modal-content td span,
+#archivedStudentsModal .modal-content td svg,
+#archivedStudentsModal .modal-content td i {
+  color: #dc2626 !important;
+  fill: #dc2626 !important;
+}
+
+body.dark-mode .btn-success {
+  background-color: #22c55e;
+  color: #052e16;
+  font-weight: 600;
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.25);
+}
+
+body.dark-mode .btn-success:hover {
+  background-color: #16a34a;
+  box-shadow: 0 0 22px rgba(34, 197, 94, 0.45);
+}
+
+/* --- Smooth Modal Backdrop & Card Animations --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+}
+
+.modal-backdrop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-content-card {
+  width: 100%;
+  max-width: 700px;
+  max-height: 85vh;
+  overflow-y: auto;
+  transform: scale(0.95);
+  opacity: 0;
+  transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+
+.modal-backdrop.show .modal-content-card {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* --- Layout Bounds & Horizontal Scroll Prevention --- */
+.card, .dashboard-container, .form-group, table {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@keyframes fadeInEvent {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#admin-calendar-manager-list > div {
+  animation: fadeInEvent 0.3s ease-out forwards;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+#admin-calendar-manager-list > div:hover {
+  border-color: var(--primary-color);
+  background-color: rgba(59, 130, 246, 0.03);
+}
+
+#admin-calendar-manager-list button {
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+#admin-calendar-manager-list button:hover {
+  transform: scale(1.08);
+  background-color: #b91c1c !important;
+}
+
+#admin-calendar-manager-list button:active {
+  transform: scale(0.95);
+}
+
+@keyframes cardSmoothGlide {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#eventCalendarContainer > div {
+  animation: cardSmoothGlide 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+#eventCalendarContainer > div:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Modal Fade and Scale Animation */
+.modal {
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transform: scale(0.95);
+}
+
+.modal[style*="display: flex"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Card Hover Glow & Lift */
+.event-card, .archive-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-card:hover, .archive-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes pulse-glow {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.badge-ongoing {
+  animation: pulse-glow 2s infinite ease-in-out;
+}
+
+@keyframes fadeInRow {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#modalStudentTableBody tr {
+  animation: fadeInRow 0.3s ease forwards;
+}
+
+.calendar-slideshow-container {
+  position: relative;
+  max-width: 100%;
+  height: 220px;
+  margin: 0 auto 20px auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #151922;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.css-slideshow {
+  display: flex;
+  width: 1000%;
+  height: 100%;
+  animation: slideAnimation 40s infinite;
+}
+
+.css-slideshow img {
+  width: 10%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --- Synchronized Dots Layout --- */
+.slideshow-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  transition: transform 0.3s ease;
+}
+
+/* Attach keyframe timers to each dot */
+.dot-1 { animation: dotShift1 40s infinite; }
+.dot-2 { animation: dotShift2 40s infinite; }
+.dot-3 { animation: dotShift3 40s infinite; }
+
+/* Dot 1 Active: Slides 1, 4, 7, 10 */
+@keyframes dotShift1 {
+  0%, 8.9%, 29%, 38.9%, 59%, 68.9%, 89%, 100% {
+    background-color: #3b82f6;
+    transform: scale(1.25);
+  }
+  9%, 28.9%, 39%, 58.9%, 69%, 88.9% {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: scale(1);
+  }
+}
+
+/* Dot 2 Active: Slides 2, 5, 8 */
+@keyframes dotShift2 {
+  9%, 18.9%, 39%, 48.9%, 69%, 78.9% {
+    background-color: #3b82f6;
+    transform: scale(1.25);
+  }
+  0%, 8.9%, 19%, 38.9%, 49%, 68.9%, 79%, 100% {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: scale(1);
+  }
+}
+
+/* Dot 3 Active: Slides 3, 6, 9 */
+@keyframes dotShift3 {
+  19%, 28.9%, 49%, 58.9%, 79%, 88.9% {
+    background-color: #3b82f6;
+    transform: scale(1.25);
+  }
+  0%, 18.9%, 29%, 48.9%, 59%, 78.9%, 89%, 100% {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: scale(1);
+  }
+}
+
+/* Main Image Loop Animation */
+@keyframes slideAnimation {
+  0%   { transform: translateX(0%); }
+  8%   { transform: translateX(0%); }
+  10%  { transform: translateX(-10%); }
+  18%  { transform: translateX(-10%); }
+  20%  { transform: translateX(-20%); }
+  28%  { transform: translateX(-20%); }
+  30%  { transform: translateX(-30%); }
+  38%  { transform: translateX(-30%); }
+  40%  { transform: translateX(-40%); }
+  48%  { transform: translateX(-40%); }
+  50%  { transform: translateX(-50%); }
+  58%  { transform: translateX(-50%); }
+  60%  { transform: translateX(-60%); }
+  68%  { transform: translateX(-60%); }
+  70%  { transform: translateX(-70%); }
+  78%  { transform: translateX(-70%); }
+  80%  { transform: translateX(-80%); }
+  88%  { transform: translateX(-80%); }
+  90%  { transform: translateX(-90%); }
+  98%  { transform: translateX(-90%); }
+  100% { transform: translateX(0%); }
+}
+
+.gps-loading-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  text-align: center;
+}
+
+#receiptModal {
+  display: none;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  z-index: 9999999 !important;
+  background-color: rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  align-items: flex-start !important; 
+  justify-content: center !important;
+  padding-top: 30px !important;
+  box-sizing: border-box !important;
+}
+
+#receiptModal .modal-content {
+  background-color: #101827;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid #334155;
+  width: 100%;
+  max-width: 450px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  color: #fff;
+  margin: 0 auto;
+  position: relative;
+}
+
+.modal-content, .modal-content * {
+  letter-spacing: normal !important;
+}
+
+.modal-content span, .modal-content strong {
+  display: inline-block;
+}
+
